@@ -1,0 +1,40 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Titles</title>
+<style>@font-face{font-family:C;font-weight:600;src:url(/vendor/cairo/cairo-latin-600-normal.woff2)}@font-face{font-family:C;font-weight:800;src:url(/vendor/cairo/cairo-latin-800-normal.woff2)}html,body{margin:0;background:transparent}canvas{display:block}</style>
+<canvas id="k" width="1920" height="1080"></canvas>
+<script>
+// Each card is drawn on a transparent canvas; the tracer that crosses the name is the one idea behind every line.
+const g = k.getContext('2d'), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), out = x => 1 - (1 - cl(x)) ** 3;
+const LINE = { y: 780, h: 200 };
+const line = (id, dur, ...parts) => ({ id, dur, clip: LINE, parts }); // parts: [text, from, to]
+const CARDS = [
+  { id: 'title', dur: 4.2 },
+  line('soldiers', 3.9, ['64 soldiers.', 0, 1.8], ['One front.', 1.8, 3.9]),
+  line('foot', 2.1, ['Fight on foot.', 0, 2.1]), line('shot', 2.1, ['Lead the shot.', 0, 2.1]), line('wall', 2.4, ['Break any wall.', 0, 2.4]),
+  line('time', 2.7, ['Reach them in time.', 0, 2.7]), line('home', 3, ['Bring them home.', 0, 3]), line('armor', 2.7, ['Drive the armor.', 0, 2.7]),
+  line('sky', 3, ['Take the sky.', 0, 3]), line('bail', 3, ['Bail out.', 0, 1.2], ['Fight on.', 1.2, 3]),
+  { ...line('guns', 2.4, ['Ten guns to earn.', 0, 2.4]), x: 1290 }, { ...line('points', 2.4, ['Nine points to hold.', 0, 2.4]), x: 620 }, { ...line('browser', 2.7, ['Play it in your browser.', 0, 2.7]), clip: { y: 880, h: 200 }, y: 1025 },
+  { id: 'end', dur: 8.4 },
+];
+function text(s, x, y, px, w, a, blur = 0, track = 0, col = '#f4eee2') {
+  if (a <= 0) return; g.save(); g.globalAlpha = a; g.font = `${w} ${px}px C`; g.letterSpacing = track + 'px'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  if (blur > 0.05) g.filter = `blur(${blur}px)`; g.shadowColor = 'rgba(8,6,4,.75)'; g.shadowBlur = px * 0.35; g.shadowOffsetY = px * 0.03; g.fillStyle = col; g.fillText(s, x + track / 2, y); g.shadowBlur = px * 0.08; g.fillText(s, x + track / 2, y); g.restore();
+}
+// a tracer crosses the frame and leaves the letters burning behind it
+function name(t, y, px) {
+  const k = out(t / 0.55), x = -300 + 2600 * k, W = 24; g.save(); g.beginPath(); g.rect(0, y - px * 1.2, x, px * 1.9); g.clip(); text('LINE OF FIRE', 960, y, px, 800, 1, 0, px * 0.045); g.restore();
+  const heat = cl(1 - (t - 0.15) / 1.1); // cooling metal, from the left
+  if (heat > 0) { g.save(); g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(x - 1500, 0, x, 0); q.addColorStop(0, 'rgba(255,120,30,0)'); q.addColorStop(1, `rgba(255,140,40,${heat})`); g.fillStyle = q; g.fillRect(0, y - px * 1.2, x, px * 1.9); g.restore(); }
+  if (t < 0.55) { const my = y - px * 0.34, L = 900 * (1 - k * 0.7), q = g.createLinearGradient(x - L, 0, x, 0); q.addColorStop(0, 'rgba(255,150,50,0)'); q.addColorStop(1, 'rgba(255,236,200,1)'); g.save(); g.shadowColor = '#ff8a2a'; g.shadowBlur = 30; g.fillStyle = q; g.fillRect(x - L, my - 3, L, 6); g.restore(); }
+}
+window.show = (id, t) => {
+  const c = CARDS.find(c => c.id === id); g.clearRect(0, 0, 1920, 1080);
+  if (id === 'title') { g.save(); name(t, 590, 200); const o = cl((t - 3.75) / 0.4); if (o) { g.globalCompositeOperation = 'destination-in'; g.fillStyle = `rgba(0,0,0,${1 - o})`; g.fillRect(0, 0, 1920, 1080); } g.restore(); return; }
+  if (id === 'end') {
+    const v = cl(t / 1.6), q = g.createLinearGradient(0, 200, 0, 900); q.addColorStop(0, 'rgba(10,8,8,0)'); q.addColorStop(0.35, `rgba(10,8,8,${0.62 * v})`); q.addColorStop(0.7, `rgba(10,8,8,${0.55 * v})`); q.addColorStop(1, `rgba(10,8,8,${0.35 * v})`);
+    name(t, 520, 200); g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = q; g.fillRect(0, 0, 1920, 1080); g.restore(); const a = out((t - 1.5) / 0.35); text('The war never stops.', 960, 640, 62, 600, a, (1 - a) * 8);
+    const b = out((t - 3) / 0.5); text('Music: original score. Models and sounds: CC0 and CC BY artists, listed in CREDITS.', 960, 1026, 27, 600, b * 0.85); return;
+  }
+  for (const [s, a, b] of c.parts) { if (t < a || t >= b) continue; const i = out((t - a) / 0.2), o = b === c.dur ? cl((t - b + 0.18) / 0.17) : 0; text(s, c.x || 960, c.y || 905, 84, 600, i * (1 - o), (1 - i) * 10 + o * 6); }
+};
+document.fonts.load('800 100px C').then(() => document.fonts.load('600 100px C')).then(() => { window.ready = true; });
+</script>

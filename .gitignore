@@ -1,0 +1,8 @@
+node_modules/
+data/
+versions/
+film/out/
+film/*.mp4
+__pycache__/
+*.log
+.claude/

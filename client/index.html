@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line of Fire | The online war that never stops</title>
+<meta name="description" content="Multiplayer browser war game: tanks, vehicles, sniping, medics and destructible buildings, with a battle that runs 24 hours a day.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23191b17'/><path d='M16 5v22M5 16h22' stroke='%23e2a33c' stroke-width='3'/><circle cx='16' cy='16' r='7' fill='none' stroke='%23e2a33c' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/addons/"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="vignette"></div><div id="hurt"></div>
+<div id="scope" hidden><svg viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#050505" fill="none"><path d="M-480 0H-70M70 0H480M0 70V480" stroke-width="7"/><path d="M-90 0H90M0 -480V90" stroke-width="1.6"/><g id="mils" stroke-width="2"></g></g></svg><div id="scopeInfo" dir="ltr"></div></div>
+<canvas id="overlay"></canvas>
+
+<div id="hud" hidden>
+  <div id="top"><div class="tk t0"><b id="tk0"></b><span id="tn0"></span></div><div id="flags" dir="ltr"></div><div class="tk t1"><b id="tk1"></b><span id="tn1"></span></div></div>
+  <canvas id="compass" width="560" height="44"></canvas>
+  <div id="feed"></div>
+  <div id="chat"><div id="chatLog"></div><input id="chatIn" maxlength="140" placeholder="Type a message, then Enter" hidden></div>
+  <canvas id="mini" width="220" height="220"></canvas>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hitm"></div>
+  <div id="prompt"></div><div id="progress" hidden><i></i></div>
+  <div id="notes"></div>
+  <div id="downed" hidden><h2>You are wounded</h2><p id="downTxt"></p><div class="bar"><i id="bleedBar"></i></div><p><kbd>Space</kbd> Hold to give up and redeploy</p></div>
+  <div id="br"><div id="veh" hidden><div id="vehName"></div><div class="bar"><i id="vehBar"></i></div><div id="seats" dir="ltr"></div></div>
+    <div id="slots" dir="ltr"></div>
+    <div id="ammo"><span id="wname"></span><b id="mag"></b><em id="res"></em></div>
+    <div id="health"><div class="bar"><i id="hpBar"></i></div><b id="hp"></b><span id="stance"></span></div></div>
+  <div id="netinfo" dir="ltr"></div>
+</div>
+
+<div id="deploy" class="screen" hidden>
+  <div class="dep">
+    <section><h2>Choose a spawn point</h2><canvas id="bigmap" width="1000" height="1000"></canvas></section>
+    <aside><div id="deadTxt"></div><h2>Choose a class</h2><div id="classes"></div><button type="button" id="openShop"><img id="mainGun" alt=""><span><b id="mainName"></b><small>Weapon store</small></span><em class="cash"></em></button><button id="go" class="primary"></button></aside>
+  </div>
+</div>
+<div id="shop" class="screen" hidden><div class="shopIn"><header><h2>Weapon store</h2><p>Balance <b class="cash"></b> Earn more with kills, rescues and captures. New weapons arrive on your next deployment.</p><button type="button" id="shopX">Back to map</button></header><div id="guns"></div></div></div>
+<div id="board" hidden></div>
+<div id="win" hidden></div>
+
+<div id="title" class="screen">
+  <div class="tl">
+    <h1>Line of Fire</h1>
+    <p class="sub">One front, two teams, and a war that never stops. Join the battle now, right in your browser.</p>
+    <form id="join"><label for="name">Your callsign</label><input id="name" maxlength="18" autocomplete="off" placeholder="Example: Falcon">
+      <div class="row"><fieldset id="teams"><legend>Team</legend><label><input type="radio" name="team" value="-1" checked><span>Auto</span></label><label><input type="radio" name="team" value="0"><span class="c0">Falcon</span></label><label><input type="radio" name="team" value="1"><span class="c1">Scorpion</span></label></fieldset>
+      <fieldset id="qual"><legend>Graphics quality</legend><label><input type="radio" name="q" value="0"><span>Low</span></label><label><input type="radio" name="q" value="1"><span>Medium</span></label><label><input type="radio" name="q" value="2"><span>High</span></label></fieldset></div>
+      <button class="primary" id="play" disabled>Loading battlefield…</button><p id="err" role="alert"></p></form>
+    <div id="live"></div><a id="credits" href="/assets/CREDITS.md" target="_blank">Model and sound credits</a>
+  </div>
+  <div class="keys"><h2>Controls</h2><dl id="keys"></dl></div>
+</div>
+<div id="pause" class="screen" hidden><div class="box"><h2>Paused</h2><p>The war goes on, and you are not protected.</p><label>Mouse sensitivity <input type="range" id="sens" min="0.2" max="3" step="0.05"></label><label>Volume <input type="range" id="vol" min="0" max="1" step="0.05"></label><dl id="keys2"></dl><button class="primary" id="resume">Back to the fight</button><button id="redeploy">Redeploy</button></div></div>
+<script type="module" src="/main.js"></script>
+</body>
+</html>
